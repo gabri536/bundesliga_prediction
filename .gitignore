@@ -1,0 +1,20 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+dist/
+build/
+
+# --- VS Code ---
+.vscode/
+*.code-workspace
+
+# --- AI & Models ---
+*.pt
+*.onnx
+*.engine
+
+# --- Project Specifics ---
