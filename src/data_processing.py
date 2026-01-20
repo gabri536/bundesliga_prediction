@@ -1,0 +1,73 @@
+import pandas as pd
+import numpy as np
+import datetime
+
+class DataProcessor():
+
+    def __init__(self):
+
+        self.raw_features = [
+            'team1.teamName', 
+            'team2.teamName'
+        ]
+        
+        self.source_for_processing = [
+            'matchDateTime',
+            'matchResults'
+        ]
+        
+        self.final_features = [
+            # --- Identification & Target ---
+            'team1.teamName', 'team2.teamName',
+            'home_goals', 'away_goals',  # You need these to train!
+
+            # --- Current League Standing ---
+            't1_points', 't1_place', 
+            't2_points', 't2_place',
+
+            # --- Seasonality & Timing ---
+            'month_sin', 'month_cos', 
+            'hour_sin', 'hour_cos',
+            'days_since_last_match_t1', 'days_since_last_match_t2',
+
+            # --- Team 1: Last 5 Games ---
+            't1_5_opponent', 't1_5_opponent_place', 't1_5_opponent_points', 't1_5_goals_scored', 't1_5_goals_conceded',
+            't1_4_opponent', 't1_4_opponent_place', 't1_4_opponent_points', 't1_4_goals_scored', 't1_4_goals_conceded',
+            't1_3_opponent', 't1_3_opponent_place', 't1_3_opponent_points', 't1_3_goals_scored', 't1_3_goals_conceded',
+            't1_2_opponent', 't1_2_opponent_place', 't1_2_opponent_points', 't1_2_goals_scored', 't1_2_goals_conceded',
+            't1_1_opponent', 't1_1_opponent_place', 't1_1_opponent_points', 't1_1_goals_scored', 't1_1_goals_conceded',
+
+            # --- Team 2: Last 5 Games ---
+            't2_5_opponent', 't2_5_opponent_place', 't2_5_opponent_points', 't2_5_goals_scored', 't2_5_goals_conceded',
+            't2_4_opponent', 't2_4_opponent_place', 't2_4_opponent_points', 't2_4_goals_scored', 't2_4_goals_conceded',
+            't2_3_opponent', 't2_3_opponent_place', 't2_3_opponent_points', 't2_3_goals_scored', 't2_3_goals_conceded',
+            't2_2_opponent', 't2_2_opponent_place', 't2_2_opponent_points', 't2_2_goals_scored', 't2_2_goals_conceded',
+            't2_1_opponent', 't2_1_opponent_place', 't2_1_opponent_points', 't2_1_goals_scored', 't2_1_goals_conceded',
+            
+            # --- Extra Additions ---
+            't1_avg_goals_last_5', 't2_avg_goals_last_5', 
+            'is_derby' 
+        ]
+
+        pass
+
+    def _raw_to_data(self, raw_json):
+
+        data = pd.json_normalize(raw_json)
+
+        return data
+
+    def _extract_team_names(self, data):
+        
+        return data[self.raw_features]
+
+    def _extract_time(self, data): 
+
+        pass
+
+    def clean_data_frame(self, raw_json):
+        
+        df = self.raw_to_data(raw_json)
+
+        pass
+
