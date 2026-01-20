@@ -91,8 +91,8 @@ class DataProcessor():
 
         valid_mask = df['matchDateTime'].notna()
 
-        df["hour_sin"] = np.nan
-        df["hour_cos"] = np.nan
+        for col in ['hour_sin', 'hour_cos', 'month_sin', "month_cos"]:
+            df[col] = np.nan
 
         if valid_mask.any():
             try:
@@ -101,7 +101,11 @@ class DataProcessor():
                 hour_float = hours + (minutes/60.0)
 
                 df.loc[valid_mask, 'hour_sin'] = np.sin(2 * np.pi * hour_float/24.0)
-                df.loc[valid_mask, 'hour_cos'] = np.cos(2 + np.pi * hour_float/24.0)
+                df.loc[valid_mask, 'hour_cos'] = np.cos(2 * np.pi * hour_float/24.0)
+
+                months = df.loc[valid_mask, 'matchDateTime'].dt.month
+                df.loc[valid_mask, 'month_sin'] = np.sin(2 * np.pi * months / 12.0)
+                df.loc[valid_mask, 'month_cos'] = np.cos(2 * np.pi * months / 12.0)
 
                 self.logger.info("Successfully calculated cyclical time features.")
             except Exception as e:
