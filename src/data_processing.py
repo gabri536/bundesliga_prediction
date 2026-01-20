@@ -1,10 +1,23 @@
 import pandas as pd
 import numpy as np
 import datetime
+import logging
 
 class DataProcessor():
 
     def __init__(self):
+
+        self.logger = logging.getLogger("DataProcessor")
+        self.logger.setLevel(logging.INFO)
+        
+        ch = logging.StreamHandler()
+        formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+        ch.setFormatter(formatter)
+        self.logger.addHandler(ch)
+
+        fh = logging.FileHandler('processing_errors.log')
+        fh.setFormatter(formatter)
+        self.logger.addHandler(fh)
 
         self.raw_features = [
             'team1.teamName', 
@@ -61,9 +74,40 @@ class DataProcessor():
         
         return data[self.raw_features]
 
-    def _extract_time(self, data): 
+    def _extract_time(self, df):
 
-        pass
+        self.logger.info("Starting time feature extraction...")
+
+        df['matchDateTime'] = pd.to_datetime(df['matchDateTime'], errors = 'coerce')
+
+        invalid_rows = df[df['matchDateTime'].isna()]
+
+        if not invalid_rows.empty:
+            self.logger.warning(
+                f"Found {len(invalid_rows)} rows with invalid dates. "
+                f"Indices: {invalid_rows.index.tolist()}"
+            )
+
+
+        valid_mask = df['matchDateTime'].notna()
+
+        df["hour_sin"] = np.nan
+        df["hour_cos"] = np.nan
+
+        if valid_mask.any():
+            try:
+                hours = df.loc[valid_mask, 'matchDateTime'].dt.hour
+                minutes = df.loc[valid_mask, 'matchDateTime'].dt.minute
+                hour_float = hours + (minutes/60.0)
+
+                df.loc[valid_mask, 'hour_sin'] = np.sin(2 * np.pi * hour_float/24.0)
+                df.loc[valid_mask, 'hour_cos'] = np.cos(2 + np.pi * hour_float/24.0)
+
+                self.logger.info("Successfully calculated cyclical time features.")
+            except Exception as e:
+                self.logger.error(f"Failed to calculate time features: {str(e)}")
+
+        return df
 
     def clean_data_frame(self, raw_json):
         
