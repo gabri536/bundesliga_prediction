@@ -112,6 +112,31 @@ class DataProcessor():
                 self.logger.error(f"Failed to calculate time features: {str(e)}")
 
         return df
+    
+
+    def _extract_targets(self, df):
+
+        def get_final_score(results, key):
+
+            for res in results:
+                if res.get("resultTypeID") == 2:
+                    return res.get(key)
+                
+            self.logger.warning("Failed to fetch result.")
+            return np.nan
+        
+        df['home_goals'] = df['matchResults'].apply(lambda x: get_final_score(x, 'pointsTeam1'))
+        df['away_goals'] = df['matchResults'].apply(lambda x: get_final_score(x, 'pointsTeam2')) 
+
+        invalid_rows = df[(df['home_goals'].isna()) | (df['away_goals'].isna())]
+
+        if not invalid_rows.empty:
+            self.logger.warning(
+                f"Found {len(invalid_rows)} rows with invalid scores. "
+                f"Indices: {invalid_rows.index.tolist()}"
+            )
+
+        return df
 
     def clean_data_frame(self, raw_json):
         
