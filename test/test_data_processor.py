@@ -75,3 +75,41 @@ def test_extract_targets():
     print(df_result[['home_goals', 'away_goals']])
 
     pass
+
+def test_standings_calculation():
+    # 1. Setup
+    processor = DataProcessor()
+    base_path = Path(__file__).parent.parent 
+    test_file = base_path / "data" / "test" / "test_season.json"
+    
+    with open(test_file, 'r', encoding='utf-8') as f:
+        raw_json = json.load(f)
+        if isinstance(raw_json, dict): raw_json = [raw_json]
+
+    # 2. Get the base match data
+    df_raw = processor._raw_to_data(raw_json)
+    df_with_scores = processor._extract_targets(df_raw) # Get our home_goals/away_goals
+
+    # 3. Run your new standings function
+    long_df = processor._calculate_standings(df_with_scores)
+
+    # 4. Professional Inspection Print
+    print("\n" + "="*80)
+    print(f"{'TEAM':<25} | {'MD':<3} | {'GF':<3} | {'GA':<3} | {'PTS_BEFORE':<10} | {'GD_BEFORE'}")
+    print("-"*80)
+    
+    # We sort by matchday so we see the "Timeline" of the league
+    display_df = long_df.sort_values(['matchday', 'prev_points'], ascending=[True, False])
+    
+    for _, row in display_df.iterrows():
+        print(f"{row['team']:<25} | {row['matchday']:<3.0f} | "
+              f"{row['goals_for']:<3.0f} | {row['goals_against']:<3.0f} | "
+              f"{row['prev_points']:<10.0f} | {row['prev_g/d']:.0f}")
+    print("="*80 + "\n")
+
+    # 5. Assertions
+    assert not long_df.empty
+    assert 'prev_points' in long_df.columns
+    # On Matchday 1, everyone should have 0 points before the game
+    md1 = long_df[long_df['matchday'] == 1]
+    assert (md1['prev_points'] == 0).all()

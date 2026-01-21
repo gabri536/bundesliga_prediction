@@ -144,3 +144,31 @@ class DataProcessor():
 
         pass
 
+    def _calculate_standings(self, df):
+
+        t1 = df[['group.groupOrderID', 'team1.teamName', 'home_goals', 'away_goals']]
+        t1.columns = ['matchday', 'team', 'goals_for', 'goals_against']
+        t2 = df[['group.groupOrderID', 'team2.teamName', 'away_goals', 'home_goals']]
+        t2.columns = ['matchday', 'team', 'goals_for', 'goals_against']
+        
+        long_df = pd.concat([t1,t2], ignore_index=True)
+
+        long_df['points'] = 0
+
+        long_df.loc[long_df['goals_for'] > long_df['goals_against'], 'points'] = 3
+        long_df.loc[long_df['goals_for'] == long_df['goals_against'], 'points'] = 1
+        long_df['g/d'] = long_df['goals_for'] - long_df['goals_against']
+         
+        long_df = long_df.sort_values(['team', 'matchday'])
+        long_df['cum_points'] = long_df.groupby('team')['points'].cumsum()
+        long_df['cum_g/d'] = long_df.groupby('team')['g/d'].cumsum()
+
+        long_df['prev_points'] = long_df.groupby('team')['cum_points'].shift(1).fillna(0)
+        long_df['prev_g/d'] = long_df.groupby('team')['cum_g/d'].shift(1).fillna(0)
+
+        long_df['rank_score'] = long_df['prev_points'] + (long_df['prev_g/d'] / 1000)
+        long_df['place'] = long_df.groupby('matchday')['rank_score'].rank(ascending=False, method='min')
+
+        return long_df
+                
+
