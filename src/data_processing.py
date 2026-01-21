@@ -171,4 +171,24 @@ class DataProcessor():
 
         return long_df
                 
+    def _calculate_days_since_last_match(self, df):
+
+        t1 = df[['team1.teamName', 'matchDateTime']]
+        t1.columns = ['team', 'time']
+        t2 = df[['team2.teamName', 'matchDateTime']]
+        t2.columns = ['team', 'time']
+
+        long_df = pd.concat([t1, t2], ignore_index=True)
+
+        long_df['matchDateTime'] = pd.to_datetime(long_df['matchDateTime'])
+
+        long_df = long_df.sort_values(['team', 'matchDateTime'])
+
+        long_df['prev_match_date'] = long_df.groupby('team')['matchDateTime'].shift(1)
+
+        long_df['days_since_last_match'] = (long_df['matchDateTime'] - long_df['prev_match_date']).dt.days
+
+        long_df['days_since_last_match'] = long_df['days_since_last_match'].fillna(21)
+
+        return long_df
 
