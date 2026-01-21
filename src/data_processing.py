@@ -44,22 +44,22 @@ class DataProcessor():
             'days_since_last_match_t1', 'days_since_last_match_t2',
 
             # --- Team 1: Last 5 Games ---
-            't1_5_opponent', 't1_5_opponent_place', 't1_5_opponent_points', 't1_5_goals_scored', 't1_5_goals_conceded',
-            't1_4_opponent', 't1_4_opponent_place', 't1_4_opponent_points', 't1_4_goals_scored', 't1_4_goals_conceded',
-            't1_3_opponent', 't1_3_opponent_place', 't1_3_opponent_points', 't1_3_goals_scored', 't1_3_goals_conceded',
-            't1_2_opponent', 't1_2_opponent_place', 't1_2_opponent_points', 't1_2_goals_scored', 't1_2_goals_conceded',
-            't1_1_opponent', 't1_1_opponent_place', 't1_1_opponent_points', 't1_1_goals_scored', 't1_1_goals_conceded',
+            't1_5_opponent', 't1_5_opponent_place', 't1_5_opponent_points', 't1_5_g/d', 
+            't1_4_opponent', 't1_4_opponent_place', 't1_4_opponent_points', 't1_4_g/d', 
+            't1_3_opponent', 't1_3_opponent_place', 't1_3_opponent_points', 't1_3_g/d', 
+            't1_2_opponent', 't1_2_opponent_place', 't1_2_opponent_points', 't1_2_g/d', 
+            't1_1_opponent', 't1_1_opponent_place', 't1_1_opponent_points', 't1_1_g/d', 
 
             # --- Team 2: Last 5 Games ---
-            't2_5_opponent', 't2_5_opponent_place', 't2_5_opponent_points', 't2_5_goals_scored', 't2_5_goals_conceded',
-            't2_4_opponent', 't2_4_opponent_place', 't2_4_opponent_points', 't2_4_goals_scored', 't2_4_goals_conceded',
-            't2_3_opponent', 't2_3_opponent_place', 't2_3_opponent_points', 't2_3_goals_scored', 't2_3_goals_conceded',
-            't2_2_opponent', 't2_2_opponent_place', 't2_2_opponent_points', 't2_2_goals_scored', 't2_2_goals_conceded',
-            't2_1_opponent', 't2_1_opponent_place', 't2_1_opponent_points', 't2_1_goals_scored', 't2_1_goals_conceded',
+            't2_5_opponent', 't2_5_opponent_place', 't2_5_opponent_points', 't2_5_g/d', 
+            't2_4_opponent', 't2_4_opponent_place', 't2_4_opponent_points', 't2_4_g/d', 
+            't2_3_opponent', 't2_3_opponent_place', 't2_3_opponent_points', 't2_3_g/d', 
+            't2_2_opponent', 't2_2_opponent_place', 't2_2_opponent_points', 't2_2_g/d', 
+            't2_1_opponent', 't2_1_opponent_place', 't2_1_opponent_points', 't2_1_g/d', 
             
             # --- Extra Additions ---
-            't1_avg_goals_last_5', 't2_avg_goals_last_5', 
-            'is_derby' 
+            #'t1_avg_goals_last_5', 't2_avg_goals_last_5', 
+            #'is_derby' 
         ]
 
         pass
@@ -146,20 +146,20 @@ class DataProcessor():
 
     def _calculate_standings(self, df):
 
-        t1 = df[['group.groupOrderID', 'team1.teamName', 'home_goals', 'away_goals']]
-        t1.columns = ['matchday', 'team', 'goals_for', 'goals_against']
-        t2 = df[['group.groupOrderID', 'team2.teamName', 'away_goals', 'home_goals']]
-        t2.columns = ['matchday', 'team', 'goals_for', 'goals_against']
-        
-        long_df = pd.concat([t1,t2], ignore_index=True)
+        t1_cols = ['matchDateTime', 'group.groupOrderID', 'team1.teamName', 'team2.teamName', 'home_goals', 'away_goals']
+        t2_cols = ['matchDateTime', 'group.groupOrderID', 'team2.teamName', 'team1.teamName', 'away_goals', 'home_goals']
+        names = ['matchDateTime', 'matchday', 'team', 'opponent','goals_for', 'goals_against']
+        long_df = self._create_long_df(df, t1_cols, t2_cols, names)
 
         long_df['points'] = 0
 
         long_df.loc[long_df['goals_for'] > long_df['goals_against'], 'points'] = 3
         long_df.loc[long_df['goals_for'] == long_df['goals_against'], 'points'] = 1
         long_df['g/d'] = long_df['goals_for'] - long_df['goals_against']
+
+        long_df['matchDateTime'] = pd.to_datetime(long_df['matchDateTime'])
          
-        long_df = long_df.sort_values(['team', 'matchday'])
+        long_df = long_df.sort_values(['team', 'matchDateTime'])
         long_df['cum_points'] = long_df.groupby('team')['points'].cumsum()
         long_df['cum_g/d'] = long_df.groupby('team')['g/d'].cumsum()
 
@@ -173,12 +173,10 @@ class DataProcessor():
                 
     def _calculate_days_since_last_match(self, df):
 
-        t1 = df[['team1.teamName', 'matchDateTime']]
-        t1.columns = ['team', 'time']
-        t2 = df[['team2.teamName', 'matchDateTime']]
-        t2.columns = ['team', 'time']
-
-        long_df = pd.concat([t1, t2], ignore_index=True)
+        t1_cols = ['team1.teamName', 'matchDateTime']
+        t2_cols = ['team2.teamName', 'matchDateTime']
+        names = ['team', 'time']
+        long_df = self._create_long_df(df, t1_cols, t2_cols, names)
 
         long_df['matchDateTime'] = pd.to_datetime(long_df['matchDateTime'])
 
@@ -191,4 +189,54 @@ class DataProcessor():
         long_df['days_since_last_match'] = long_df['days_since_last_match'].fillna(21)
 
         return long_df
+    
+    def _extract_last_n_histories(self, long_df, n):
 
+        long_df = long_df.sort_values(['team', 'matchDateTime'])
+
+        pairings = {
+            'opponent': 'opponent',
+            'place': 'place', 
+            'points': 'points',
+            'g/d': 'g/d',
+        }
+
+        
+
+        for i in range(0,n):
+            for col in pairings:
+                column_name = f'last_{i+1}_{col}'
+                long_df[column_name] = long_df.groupby('team')[col].shift(i+1)
+
+        return long_df
+
+
+    def _create_long_df(self, df, t1_cols, t2_cols, names):
+
+        t1 = df[t1_cols].copy()
+        t1.columns = names
+        t2 = df[t2_cols].copy()
+        t2.columns = names
+
+        long_df = pd.concat([t1, t2], ignore_index=True)
+
+        return long_df
+
+    def _add_derby_flag(self, df):
+        # to do match team ids
+        derbies = [
+            {'FC Bayern München', 'FC Augsburg'}, 
+            {'Borussia Dortmund', 'FC Schalke 04'}, 
+            {'1. FC Köln', 'Bayer 04 Leverkusen', 'Borussia Mönchengladbach'} 
+        ]
+        
+        def check_derby(row):
+            t1, t2 = row['team1.teamName'], row['team2.teamName']
+            for group in derbies:
+                if t1 in group and t2 in group:
+                    return 1
+            return 0
+
+        df['is_derby'] = df.apply(check_derby, axis=1)
+        return df
+ 
