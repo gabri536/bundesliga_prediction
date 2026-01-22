@@ -34,8 +34,8 @@ class DataProcessor():
             'matchDateTime',
 
             # --- Identification & Target ---
-            'team1.teamName', 'team2.teamName',
-            'home_goals', 'away_goals',  # You need these to train!
+            'team1.teamName', 'team2.teamName', #check
+            'home_goals', 'away_goals', #check
 
             # --- Current League Standing ---
             't1_points', 't1_place', 
@@ -47,21 +47,34 @@ class DataProcessor():
             'days_since_last_match_t1', 'days_since_last_match_t2',
 
             # --- Team 1: Last 5 Games ---
-            't1_5_opponent', 't1_5_opponent_place', 't1_5_opponent_points', 't1_5_g/d', # todo bring back goals scored goals conceded
-            't1_4_opponent', 't1_4_opponent_place', 't1_4_opponent_points', 't1_4_g/d', 
-            't1_3_opponent', 't1_3_opponent_place', 't1_3_opponent_points', 't1_3_g/d', 
-            't1_2_opponent', 't1_2_opponent_place', 't1_2_opponent_points', 't1_2_g/d', 
-            't1_1_opponent', 't1_1_opponent_place', 't1_1_opponent_points', 't1_1_g/d', 
+            't1_5_place', 't1_5_points', 't1_5_scored', 't1_5_conceded', 't1_5_g/d', 't1_5_won',
+            't1_4_place', 't1_4_points', 't1_4_scored', 't1_4_conceded', 't1_4_g/d', 't1_4_won',
+            't1_3_place', 't1_3_points', 't1_3_scored', 't1_3_conceded', 't1_3_g/d', 't1_3_won',
+            't1_2_place', 't1_2_points', 't1_2_scored', 't1_2_conceded', 't1_2_g/d', 't1_2_won',
+            't1_1_place', 't1_1_points', 't1_1_scored', 't1_1_conceded', 't1_1_g/d', 't1_1_won',
 
+            # --- Team 1 Opponent: Last 5 Games ---
+            't1_5_opponent', 't1_5_opponent_place', 't1_5_opponent_points', 't1_5_opponent_scored', 't1_5_opponent_conceded', 't1_5_opponent_g/d', 't1_5_opponent_won',
+            't1_4_opponent', 't1_4_opponent_place', 't1_4_opponent_points', 't1_4_opponent_scored', 't1_4_opponent_conceded', 't1_4_opponent_g/d', 't1_4_opponent_won',
+            't1_3_opponent', 't1_3_opponent_place', 't1_3_opponent_points', 't1_3_opponent_scored', 't1_3_opponent_conceded', 't1_3_opponent_g/d', 't1_3_opponent_won',
+            't1_2_opponent', 't1_2_opponent_place', 't1_2_opponent_points', 't1_2_opponent_scored', 't1_2_opponent_conceded', 't1_2_opponent_g/d', 't1_2_opponent_won',
+            't1_1_opponent', 't1_1_opponent_place', 't1_1_opponent_points', 't1_1_opponent_scored', 't1_1_opponent_conceded', 't1_1_opponent_g/d', 't1_1_opponent_won',
+            
             # --- Team 2: Last 5 Games ---
-            't2_5_opponent', 't2_5_opponent_place', 't2_5_opponent_points', 't2_5_g/d', 
-            't2_4_opponent', 't2_4_opponent_place', 't2_4_opponent_points', 't2_4_g/d', 
-            't2_3_opponent', 't2_3_opponent_place', 't2_3_opponent_points', 't2_3_g/d', 
-            't2_2_opponent', 't2_2_opponent_place', 't2_2_opponent_points', 't2_2_g/d', 
-            't2_1_opponent', 't2_1_opponent_place', 't2_1_opponent_points', 't2_1_g/d', 
+            't2_5_place', 't2_5_points', 't2_5_scored', 't2_5_conceded', 't2_5_g/d', 't2_5_won',
+            't2_4_place', 't2_4_points', 't2_4_scored', 't2_4_conceded', 't2_4_g/d', 't2_4_won',
+            't2_3_place', 't2_3_points', 't2_3_scored', 't2_3_conceded', 't2_3_g/d', 't2_3_won',
+            't2_2_place', 't2_2_points', 't2_2_scored', 't2_2_conceded', 't2_2_g/d', 't2_2_won',
+            't2_1_place', 't2_1_points', 't2_1_scored', 't2_1_conceded', 't2_1_g/d', 't2_1_won',
+
+            # --- Team 2 Opponent: Last 5 Games ---
+            't2_5_opponent', 't2_5_opponent_place', 't2_5_opponent_points', 't2_5_opponent_scored', 't2_5_opponent_conceded', 't2_5_opponent_g/d', 't2_5_opponent_won',
+            't2_4_opponent', 't2_4_opponent_place', 't2_4_opponent_points', 't2_4_opponent_scored', 't2_4_opponent_conceded', 't2_4_opponent_g/d', 't2_4_opponent_won',
+            't2_3_opponent', 't2_3_opponent_place', 't2_3_opponent_points', 't2_3_opponent_scored', 't2_3_opponent_conceded', 't2_3_opponent_g/d', 't2_3_opponent_won',
+            't2_2_opponent', 't2_2_opponent_place', 't2_2_opponent_points', 't2_2_opponent_scored', 't2_2_opponent_conceded', 't2_2_opponent_g/d', 't2_2_opponent_won',
+            't2_1_opponent', 't2_1_opponent_place', 't2_1_opponent_points', 't2_1_opponent_scored', 't2_1_opponent_conceded', 't2_1_opponent_g/d', 't2_1_opponent_won',
             
             # --- Extra Additions ---
-            't1_avg_goals_last_5', 't2_avg_goals_last_5', 
             'is_derby' 
         ]
 
@@ -77,7 +90,7 @@ class DataProcessor():
         
         return data[self.raw_features]
 
-    def _extract_time(self, df):
+    def _extract_time(self, df): #check
 
         self.logger.info("Starting time feature extraction...")
 
@@ -180,27 +193,35 @@ class DataProcessor():
 
         long_df.loc[long_df['goals_for'] > long_df['goals_against'], 'points'] = 3
         long_df.loc[long_df['goals_for'] == long_df['goals_against'], 'points'] = 1
+        
+        long_df['won'] = (long_df['points'] == 3).astype(int)
         long_df['g/d'] = long_df['goals_for'] - long_df['goals_against']
 
         long_df['matchDateTime'] = pd.to_datetime(long_df['matchDateTime'])
          
         long_df = long_df.sort_values(['team', 'matchDateTime'])
         long_df['cum_points'] = long_df.groupby('team')['points'].cumsum()
-        long_df['cum_g/d'] = long_df.groupby('team')['g/d'].cumsum()
+        #long_df['cum_g/d'] = long_df.groupby('team')['g/d'].cumsum()
+        long_df['cum_goals_for'] = long_df.groupby('team')['goals_for'].cumsum()
+        long_df['cum_goals_against'] = long_df.groupby('team')['goals_against'].cumsum()
 
         long_df['prev_points'] = long_df.groupby('team')['cum_points'].shift(1).fillna(0)
-        long_df['prev_g/d'] = long_df.groupby('team')['cum_g/d'].shift(1).fillna(0)
+        #long_df['prev_g/d'] = long_df.groupby('team')['cum_g/d'].shift(1).fillna(0)
+        long_df['prev_goals_for'] = long_df.groupby('team')['cum_goals_for'].shift(1).fillna(0)
+        long_df['prev_goals_against'] = long_df.groupby('team')['cum_goals_against'].shift(1).fillna(0)
 
-        long_df['rank_score'] = long_df['prev_points'] + (long_df['prev_g/d'] / 1000)
+        long_df['prev_g/d'] = long_df['prev_goals_for'] - long_df['prev_goals_against']
+
+        long_df['rank_score'] = long_df['points'] + (long_df['g/d'] / 1000) #check if use prev is necessary
         long_df['place'] = long_df.groupby('matchday')['rank_score'].rank(ascending=False, method='min')
 
         return long_df
                 
-    def _calculate_days_since_last_match(self, df):
+    def _calculate_days_since_last_match(self, df): #check
 
-        t1_cols = ['team1.teamName', 'matchDateTime']
-        t2_cols = ['team2.teamName', 'matchDateTime']
-        names = ['team', 'matchDateTime']
+        t1_cols = ['team1.teamName', 'matchDateTime', 'group.groupOrderID']
+        t2_cols = ['team2.teamName', 'matchDateTime', 'group.groupOrderID']
+        names = ['team', 'matchDateTime', 'matchday']
         long_df = self._create_long_df(df, t1_cols, t2_cols, names)
 
         long_df['matchDateTime'] = pd.to_datetime(long_df['matchDateTime'])
@@ -215,28 +236,51 @@ class DataProcessor():
 
         return long_df
     
-    def _extract_last_n_histories(self, long_df, n):
+    def _extract_last_n_histories(self, long_df, n=5):
 
         long_df = long_df.sort_values(['team', 'matchDateTime'])
 
-        pairings = {
-            'opponent': 'opponent',
-            'place': 'place', 
-            'points': 'points',
-            'g/d': 'g/d',
-        }
-
+        lookup = long_df[[
+            'team', 'matchday', 'place', 'cum_points', 
+            'goals_for', 'goals_against', 'g/d', 'won'
+        ]].copy()
         
+        lookup.columns = [
+            'lookup_team', 'lookup_matchday', 'opp_place', 'opp_points', 
+            'opp_scored', 'opp_conceded', 'opp_g/d', 'opp_won'
+        ]
 
-        for i in range(0,n):
-            for col in pairings:
-                column_name = f'last_{i+1}_{col}'
-                long_df[column_name] = long_df.groupby('team')[col].shift(i+1)
+        for i in range(1, n + 1):
+
+            long_df[f'last_{i}_place'] = long_df.groupby('team')['place'].shift(i+1)
+            long_df[f'last_{i}_points'] = long_df.groupby('team')['points'].shift(i)
+            long_df[f'last_{i}_scored'] = long_df.groupby('team')['goals_for'].shift(i)
+            long_df[f'last_{i}_conceded'] = long_df.groupby('team')['goals_against'].shift(i)
+            long_df[f'last_{i}_g/d'] = long_df.groupby('team')['g/d'].shift(i)
+            long_df[f'last_{i}_won'] = long_df.groupby('team')['won'].shift(i)
+
+            long_df[f'last_{i}_opponent'] = long_df.groupby('team')['opponent'].shift(i)
+
+            long_df = long_df.merge(
+                lookup,
+                left_on=[f'last_{i}_opponent', 'matchday'],
+                right_on=['lookup_team', 'lookup_matchday'],
+                how='left'
+            ).drop(columns=['lookup_team', 'lookup_matchday'])
+
+            long_df = long_df.rename(columns={
+                'opp_place': f'last_{i}_opponent_place',
+                'opp_points': f'last_{i}_opponent_points',
+                'opp_scored': f'last_{i}_opponent_scored',
+                'opp_conceded': f'last_{i}_opponent_conceded',
+                'opp_g/d': f'last_{i}_opponent_g/d',
+                'opp_won': f'last_{i}_opponent_won'
+            })
 
         return long_df
 
 
-    def _create_long_df(self, df, t1_cols, t2_cols, names):
+    def _create_long_df(self, df, t1_cols, t2_cols, names): #check
 
         t1 = df[t1_cols].copy()
         t1.columns = names
@@ -267,39 +311,46 @@ class DataProcessor():
     
     def _merge_features(self, df, long_df):
 
-        history_cols = [col for col in long_df.columns if 'last_' in col]
-        feature_cols = ['team', 'matchDateTime', 'prev_points', 'place', 'days_since_last_match'] + history_cols
+        history_cols = [col for col in long_df.columns if col.startswith('last_')]
+        
+        base_stats = ['prev_points', 'place', 'days_since_last_match']
+        
+        feature_cols = ['team', 'matchDateTime'] + base_stats + history_cols
         
         df = df.merge(
             long_df[feature_cols],
             left_on=['team1.teamName', 'matchDateTime'],
             right_on=['team', 'matchDateTime'],
             how='left'
-        ).rename(columns={
-            'prev_points': 't1_points', 
-            'place': 't1_place',
-            'days_since_last_match': 'days_since_last_match_t1'
-        }).drop(columns=['team'])
+        ).drop(columns=['team'])
 
         df = df.merge(
             long_df[feature_cols],
             left_on=['team2.teamName', 'matchDateTime'],
             right_on=['team', 'matchDateTime'],
             how='left',
-            suffixes=('', '_temp_t2')
-        ).rename(columns={
-            'prev_points': 't2_points', 
-            'place': 't2_place',
-            'days_since_last_match': 'days_since_last_match_t2'
-        }).drop(columns=['team'])
+            suffixes=('_t1', '_t2')
+        ).drop(columns=['team'])
+
+        rename_map = {
+            'prev_points_t1': 't1_points',
+            'place_t1': 't1_place',
+            'days_since_last_match_t1': 'days_since_last_match_t1',
+            'prev_points_t2': 't2_points',
+            'place_t2': 't2_place',
+            'days_since_last_match_t2': 'days_since_last_match_t2'
+        }
 
         for col in df.columns:
-            if '_temp_t2' in col:
-                new_name = col.replace('last_', 't2_').replace('_temp_t2', '')
-                df = df.rename(columns={col: new_name})
-            elif 'last_' in col:
-                new_name = col.replace('last_', 't1_')
-                df = df.rename(columns={col: new_name})
+            if col.startswith('last_'):
+                if col.endswith('_t1'):
+                    new_name = 't1_' + col.replace('last_', '').replace('_t1', '')
+                    rename_map[col] = new_name
+                elif col.endswith('_t2'):
+                    new_name = 't2_' + col.replace('last_', '').replace('_t2', '')
+                    rename_map[col] = new_name
+                else:
+                    new_name = 't1_' + col.replace('last_', '')
+                    rename_map[col] = new_name
 
-        return df
- 
+        return df.rename(columns=rename_map)
