@@ -252,7 +252,7 @@ class DataProcessor():
 
         for i in range(1, n + 1):
 
-            long_df[f'last_{i}_place'] = long_df.groupby('team')['place'].shift(i+1)
+            long_df[f'last_{i}_place'] = long_df.groupby('team')['place'].shift(i)
             long_df[f'last_{i}_points'] = long_df.groupby('team')['points'].shift(i)
             long_df[f'last_{i}_scored'] = long_df.groupby('team')['goals_for'].shift(i)
             long_df[f'last_{i}_conceded'] = long_df.groupby('team')['goals_against'].shift(i)
@@ -313,7 +313,7 @@ class DataProcessor():
 
         history_cols = [col for col in long_df.columns if col.startswith('last_')]
         
-        base_stats = ['prev_points', 'place', 'days_since_last_match']
+        base_stats = ['points', 'place', 'days_since_last_match'] # check for prev
         
         feature_cols = ['team', 'matchDateTime'] + base_stats + history_cols
         
@@ -333,10 +333,10 @@ class DataProcessor():
         ).drop(columns=['team'])
 
         rename_map = {
-            'prev_points_t1': 't1_points',
+            'points_t1': 't1_points', #prev
             'place_t1': 't1_place',
             'days_since_last_match_t1': 'days_since_last_match_t1',
-            'prev_points_t2': 't2_points',
+            'points_t2': 't2_points', #prev
             'place_t2': 't2_place',
             'days_since_last_match_t2': 'days_since_last_match_t2'
         }
