@@ -30,6 +30,9 @@ class DataProcessor():
         ]
         
         self.final_features = [
+
+            'matchDateTime',
+
             # --- Identification & Target ---
             'team1.teamName', 'team2.teamName',
             'home_goals', 'away_goals',  # You need these to train!
@@ -44,7 +47,7 @@ class DataProcessor():
             'days_since_last_match_t1', 'days_since_last_match_t2',
 
             # --- Team 1: Last 5 Games ---
-            't1_5_opponent', 't1_5_opponent_place', 't1_5_opponent_points', 't1_5_g/d', 
+            't1_5_opponent', 't1_5_opponent_place', 't1_5_opponent_points', 't1_5_g/d', # todo bring back goals scored goals conceded
             't1_4_opponent', 't1_4_opponent_place', 't1_4_opponent_points', 't1_4_g/d', 
             't1_3_opponent', 't1_3_opponent_place', 't1_3_opponent_points', 't1_3_g/d', 
             't1_2_opponent', 't1_2_opponent_place', 't1_2_opponent_points', 't1_2_g/d', 
@@ -58,8 +61,8 @@ class DataProcessor():
             't2_1_opponent', 't2_1_opponent_place', 't2_1_opponent_points', 't2_1_g/d', 
             
             # --- Extra Additions ---
-            #'t1_avg_goals_last_5', 't2_avg_goals_last_5', 
-            #'is_derby' 
+            't1_avg_goals_last_5', 't2_avg_goals_last_5', 
+            'is_derby' 
         ]
 
         pass
@@ -138,11 +141,33 @@ class DataProcessor():
 
         return df
 
-    def clean_data_frame(self, raw_json):
-        
-        df = self.raw_to_data(raw_json)
+    def process(self, raw_json):
 
-        pass
+        self.logger.info("Starting full data transformation pipeline...")
+        
+        df = self._raw_to_data(raw_json)
+        
+        df = self._extract_targets(df)
+        df = self._extract_time(df)
+        df = self._add_derby_flag(df)
+        
+        standings_long = self._calculate_standings(df)
+        rest_days_long = self._calculate_days_since_last_match(df)
+        
+        long_df = standings_long.merge(
+            rest_days_long[['team', 'matchDateTime', 'days_since_last_match']],
+            on=['team', 'matchDateTime'],
+            how='left'
+        )
+        
+        long_df = self._extract_last_n_histories(long_df, n=5)
+        
+        final_df = self._merge_features(df, long_df)
+        
+        existing_cols = [c for c in self.final_features if c in final_df.columns]
+        
+        self.logger.info(f"Transformation complete. Returning {len(existing_cols)} features.")
+        return final_df[existing_cols]
 
     def _calculate_standings(self, df):
 
@@ -175,7 +200,7 @@ class DataProcessor():
 
         t1_cols = ['team1.teamName', 'matchDateTime']
         t2_cols = ['team2.teamName', 'matchDateTime']
-        names = ['team', 'time']
+        names = ['team', 'matchDateTime']
         long_df = self._create_long_df(df, t1_cols, t2_cols, names)
 
         long_df['matchDateTime'] = pd.to_datetime(long_df['matchDateTime'])
@@ -238,5 +263,43 @@ class DataProcessor():
             return 0
 
         df['is_derby'] = df.apply(check_derby, axis=1)
+        return df
+    
+    def _merge_features(self, df, long_df):
+
+        history_cols = [col for col in long_df.columns if 'last_' in col]
+        feature_cols = ['team', 'matchDateTime', 'prev_points', 'place', 'days_since_last_match'] + history_cols
+        
+        df = df.merge(
+            long_df[feature_cols],
+            left_on=['team1.teamName', 'matchDateTime'],
+            right_on=['team', 'matchDateTime'],
+            how='left'
+        ).rename(columns={
+            'prev_points': 't1_points', 
+            'place': 't1_place',
+            'days_since_last_match': 'days_since_last_match_t1'
+        }).drop(columns=['team'])
+
+        df = df.merge(
+            long_df[feature_cols],
+            left_on=['team2.teamName', 'matchDateTime'],
+            right_on=['team', 'matchDateTime'],
+            how='left',
+            suffixes=('', '_temp_t2')
+        ).rename(columns={
+            'prev_points': 't2_points', 
+            'place': 't2_place',
+            'days_since_last_match': 'days_since_last_match_t2'
+        }).drop(columns=['team'])
+
+        for col in df.columns:
+            if '_temp_t2' in col:
+                new_name = col.replace('last_', 't2_').replace('_temp_t2', '')
+                df = df.rename(columns={col: new_name})
+            elif 'last_' in col:
+                new_name = col.replace('last_', 't1_')
+                df = df.rename(columns={col: new_name})
+
         return df
  

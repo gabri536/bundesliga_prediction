@@ -113,3 +113,48 @@ def test_standings_calculation():
     # On Matchday 1, everyone should have 0 points before the game
     md1 = long_df[long_df['matchday'] == 1]
     assert (md1['prev_points'] == 0).all()
+
+def test_full_pipeline_sanity_check():
+    processor = DataProcessor()
+    base_path = Path(__file__).parent.parent 
+    test_file = base_path / "data" / "test" / "test_season.json"
+    
+    with open(test_file, 'r', encoding='utf-8') as f:
+        raw_json = json.load(f)
+
+    # 1. Run the master process method
+    final_df = processor.process(raw_json)
+
+    # 2. Check shape and columns
+    print(f"\nFinal Shape: {final_df.shape}")
+    print(f"Columns Extracted: {final_df.columns.tolist()[:10]}... and more")
+
+    # 3. VERIFICATION: Look at one team's history
+    # We'll pick the first team in the alphabet to keep it consistent
+    sample_team = sorted(final_df['team1.teamName'].unique())[0]
+    
+    # Filter for matches where this team was either Team 1 or Team 2
+    team_view = final_df[(final_df['team1.teamName'] == sample_team) | 
+                         (final_df['team2.teamName'] == sample_team)].copy()
+    
+    # Sort by time to see the progression
+    team_view['matchDateTime'] = pd.to_datetime(team_view['matchDateTime'], errors='ignore') 
+    # Note: If matchDateTime was dropped in process(), use another time marker or skip sort
+    
+    print(f"\n--- VERIFYING HISTORY FOR: {sample_team} ---")
+    cols_to_show = [
+        'team1.teamName', 'team2.teamName', 
+        't1_place', 't1_points', 
+        't1_1_opponent', 't1_1_opponent_points'
+    ]
+    # Only print columns that actually exist in your final_features
+    existing_show_cols = [c for c in cols_to_show if c in final_df.columns]
+    print(team_view[existing_show_cols].head(10))
+
+    # 4. Assertions
+    assert not final_df.empty, "DataFrame should not be empty"
+    #assert 'is_derby' in final_df.columns, "Derby flag missing"
+    
+    # Check that 'Last 1' columns are mostly filled (except for Matchday 1)
+    nan_count = final_df['t1_1_opponent'].isna().sum()
+    print(f"\nMissing 'Last 1' Opponents: {nan_count} (Should be roughly the number of teams)")
